@@ -22,7 +22,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # macOS ARM64 tiene capacidad limitada. En PRs comprobamos también
+        # ARM64 en Linux y mantenemos macOS ARM64 en main y en pruebas manuales.
+        os:
+          - ubuntu-latest
+          - ubuntu-24.04-arm
+          - ${{ github.event_name == 'pull_request' && 'macos-26-intel' || 'macos-latest' }}
     runs-on: ${{ matrix.os }}
 
     permissions:
@@ -31,15 +36,14 @@ jobs:
     steps:
       - name: Descargar código fuente
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Instalar dependencias
         uses: ./.github/actions/install-dependencies
 
       - name: Ejecutar pruebas E2E (End-to-End)
         run: pnpm run test
-        env:
-          PAT_1: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
 
   code-checks:
     name: Verificación de código
@@ -52,9 +56,14 @@ jobs:
     steps:
       - name: Descargar código fuente
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Instalar dependencias
         uses: ./.github/actions/install-dependencies
+
+      - name: Auditar el lockfile completo
+        run: pnpm audit
 
       - name: Comprobar formato
         run: pnpm run format:check
