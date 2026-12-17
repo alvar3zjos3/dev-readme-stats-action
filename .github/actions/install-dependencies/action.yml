@@ -1,37 +1,12 @@
-name: Configurar Node.js + PNPM e instalar dependencias
-description: |
-  Esta es una GitHub Action compuesta que:
-  - Configura el gestor de paquetes pnpm
-  - Configura el entorno de Node.js
-  - Instala las dependencias del proyecto utilizando caché
-
-inputs:
-  node-version:
-    description: "Versión explícita de Node. De lo contrario, utilizará como alternativa 'engines.node' del 'package.json'"
-
+name: Instalar dependencias de CI
+description: Usa las versiones de Node y pnpm declaradas por la Action.
 runs:
   using: composite
-
   steps:
-    - name: Instalar pnpm
-      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-    - name: Configurar Node.js (vía input)
-      if: ${{ inputs.node-version }}
-      uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
-      with:
-        node-version: ${{ inputs.node-version }}
-        cache: "pnpm"
-        registry-url: "https://registry.npmjs.org"
-
-    - name: Configurar Node.js (vía engines de package.json)
-      if: ${{ !inputs.node-version }}
-      uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version-file: "package.json"
-        cache: "pnpm"
-        registry-url: "https://registry.npmjs.org"
-
-    - name: Instalar dependencias
-      shell: bash
-      run: pnpm install --frozen-lockfile
+        package-manager-cache: false
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+    - shell: bash
+      run: pnpm install --frozen-lockfile --ignore-scripts

@@ -1,0 +1,63 @@
+import { expect, test } from "vitest";
+import {
+  parseOptions,
+  relativeSvg,
+  validateSvg,
+  validateQuery,
+} from "../cards.js";
+
+test("normaliza CSV, valores repetidos, emoji, nulos, booleanos y ceros", () => {
+  expect(parseOptions("?hide=one&hide=two&custom_title=A%26B+🚀")).toEqual({
+    hide: "one,two",
+    custom_title: "A&B 🚀",
+  });
+  expect(
+    parseOptions(
+      '{"hide":["a","b"],"show_icons":false,"langs_count":0,"missing":null}',
+    ),
+  ).toEqual({ hide: "a,b", show_icons: "false", langs_count: "0" });
+});
+test.each([
+  "{",
+  "[1]",
+  "__proto__=x",
+  "toString=x",
+  '{"constructor":1}',
+  '{"a":{"b":1}}',
+])("opciones inválidas %s", (text) => {
+  expect(() => parseOptions(text)).toThrow();
+});
+test("no acepta un usuario ausente", () =>
+  expect(() => validateQuery("stats", {}, undefined)).toThrow());
+test.each([
+  "README.md",
+  "/tmp/x.svg",
+  "C:\\x.svg",
+  "../x.svg",
+  "nested/../x.svg",
+  ".git/x.svg",
+  "dir\nx.svg",
+  "x.svg/",
+  "x.SVG.md",
+])("ruta inválida %s", (file) => {
+  expect(() => relativeSvg(file)).toThrow();
+});
+const svg = (body) =>
+  `<svg xmlns="http://www.w3.org/2000/svg"><g data-testid="main-card-body">${body}</g></svg>`;
+test.each([
+  "",
+  null,
+  "<svg>",
+  "<html/>",
+  svg("<script/>"),
+  svg("<foreignObject/>"),
+  svg('<text onclick="x"/>'),
+  svg('<text data-testid="message"/>'),
+  svg('<rect fill="url(https://example.org)"/>'),
+  svg("<style>@import 'x'</style>"),
+  "<!DOCTYPE svg>" + svg(""),
+])("rechaza respuestas inválidas o activas %s", (input) => {
+  expect(() => validateSvg(input)).toThrow();
+});
+test("respeta el código HTTP", () =>
+  expect(() => validateSvg(svg("ok"), 503)).toThrow());

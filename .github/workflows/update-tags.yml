@@ -36,7 +36,7 @@ jobs:
             TAG=$(git tag --list 'v*.*.*' --sort=-v:refname \
               | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1)
           fi
-          if [ -z "$TAG" ]; then
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "No se encontró ninguna etiqueta vX.Y.Z" >&2
             exit 1
           fi
@@ -44,7 +44,7 @@ jobs:
             echo "La etiqueta $TAG no existe en el repositorio" >&2
             exit 1
           fi
-          git checkout "$TAG"
+          git checkout --detach "refs/tags/$TAG"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Actualizar versión semántica

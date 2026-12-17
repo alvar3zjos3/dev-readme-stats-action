@@ -1,64 +1,66 @@
 name: Dev Readme Stats Action
-description: Acción de GitHub para generar tarjetas de estadísticas dinámicas en formato SVG. Bifurcación personalizada con español como idioma principal y temas predeterminados para el ecosistema dev-readme-stats.
+description: Genera tarjetas SVG de GitHub y WakaTime en el espacio de trabajo.
 author: alvar3zjos3
 inputs:
   card:
-    description: Tipo de tarjeta a generar (stats, top-langs, pin, wakatime, gist).
+    description: "Tipo de tarjeta (stats, top-langs, pin, wakatime o gist)."
     required: true
   options:
-    description: Opciones para la tarjeta (cadena de consulta o JSON).
+    description: "Opciones como query string u objeto JSON."
     required: false
     default: ""
   path:
-    description: Ruta de salida para el archivo SVG (ruta relativa; incluir el nombre del archivo con extensión .svg).
+    description: "Archivo .svg relativo. Por defecto profile/<card>.svg. Omitir con all_themes."
     required: false
     default: ""
   token:
-    description: Token de GitHub (PAT o GITHUB_TOKEN).
+    description: "Token de lectura para GitHub. Por defecto github.token. WakaTime no lo usa."
     required: false
     default: ""
   core_version:
-    description: Versión del paquete principal dev-readme-stats a usar internamente.
+    description: "Retirado por seguridad. Un valor no vacío detiene la ejecución."
     required: false
     default: ""
+  all_themes:
+    description: "Genera profile/themes/<tema>/<card>.svg para todos los temas del motor. Omitir theme y path."
+    required: false
+    default: "false"
 outputs:
   path:
-    description: Ruta donde se ha guardado el archivo SVG generado.
+    description: "Archivo relativo escrito o verificado, o directorio profile/themes en modo por lotes."
     value: ${{ steps.generate.outputs.path }}
 runs:
   using: composite
   steps:
-    # Tanto `package_json_file` de pnpm/action-setup como `node-version-file` de setup-node
-    # se resuelven de forma relativa al $GITHUB_WORKSPACE, pero nuestro package.json se encuentra en
-    # ${{ github.action_path }} — por lo tanto lo convertimos a una ruta relativa al espacio de trabajo.
-    - name: Calcular la ruta del package.json relativa al espacio de trabajo
-      id: resolve_path
-      run: echo "package_json=$(realpath --relative-to="$GITHUB_WORKSPACE" "${{ github.action_path }}/package.json")" >> "$GITHUB_OUTPUT"
+    - name: Configurar Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: "26.x"
+        package-manager-cache: false
+    - name: Resolver el manifiesto de la Action
+      id: manifest
       shell: bash
+      run: |
+        node -e 'const path = require("node:path"); console.log("file=" + path.relative(process.env.GITHUB_WORKSPACE, path.join(process.env.GITHUB_ACTION_PATH, "package.json")))' >> "$GITHUB_OUTPUT"
     - name: Instalar pnpm
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       with:
-        package_json_file: ${{ steps.resolve_path.outputs.package_json }}
-    - name: Configurar Node.js
-      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-      with:
-        node-version-file: ${{ steps.resolve_path.outputs.package_json }}
-    - name: Instalar dependencias
-      # --prod omite devDependencies (husky, vitest, etc.); --ignore-scripts omite el
-      # hook de preparación de husky, que de otro modo fallaría ya que husky no está instalado.
+        package_json_file: ${{ steps.manifest.outputs.file }}
+    - name: Instalar dependencias bloqueadas
       run: pnpm install --frozen-lockfile --prod --ignore-scripts
       shell: bash
       working-directory: ${{ github.action_path }}
     - name: Generar tarjeta
       id: generate
-      run: node ${{ github.action_path }}/index.js
+      run: node "$GITHUB_ACTION_PATH/index.js"
       shell: bash
       env:
         INPUT_CARD: ${{ inputs.card }}
         INPUT_OPTIONS: ${{ inputs.options }}
         INPUT_PATH: ${{ inputs.path }}
+        INPUT_ALL_THEMES: ${{ inputs.all_themes }}
         INPUT_CORE_VERSION: ${{ inputs.core_version }}
-        PAT_1: ${{ inputs.token || github.token }}
+        PAT_1: ${{ inputs.card != 'wakatime' && (inputs.token || github.token) || '' }}
 branding:
   icon: bar-chart-2
   color: blue

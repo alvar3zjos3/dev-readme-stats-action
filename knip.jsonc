@@ -1,5 +1,4 @@
 {
   "$schema": "./node_modules/knip/schema.json",
-  "ignore": [".husky/**"],
-  "ignoreDependencies": ["dev-readme-stats", "lint-staged"]
+  "entry": ["tests/mock-http.js"]
 }

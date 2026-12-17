@@ -3,7 +3,7 @@
   "version": "0.3.1",
   "description": "Acción de GitHub para generar tarjetas de estadísticas dinámicas en formato SVG. Bifurcación personalizada con español como idioma principal y temas predeterminados para el ecosistema dev-readme-stats.",
   "type": "module",
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.29.0",
   "license": "MIT",
   "private": true,
   "main": "index.js",
@@ -16,15 +16,16 @@
   },
   "dependencies": {
     "@actions/core": "^3.0.1",
-    "dev-readme-stats": "https://codeload.github.com/alvar3zjos3/dev-readme-stats/tar.gz/460603e2d5b4774ebc4eff956909d94d73f98151"
+    "dev-readme-stats": "https://codeload.github.com/alvar3zjos3/dev-readme-stats/tar.gz/7b1518a524863b17c5e9688c8d2fa7627d952c51",
+    "saxes": "6.0.0"
   },
   "devDependencies": {
     "husky": "9.1.7",
-    "knip": "6.48.0",
-    "lint-staged": "17.6.2",
-    "prettier": "3.10.1",
-    "vite": "^8.3.8",
-    "vitest": "5.1.1"
+    "knip": "6.55.0",
+    "lint-staged": "17.7.0",
+    "prettier": "3.10.2",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,css,json,jsonc,yaml,yml}": "prettier --write"

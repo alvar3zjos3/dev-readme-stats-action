@@ -1,93 +1,132 @@
-import { spawn } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import {
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+  symlinkSync,
+  linkSync,
+  existsSync,
+} from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { themes } from "dev-readme-stats";
+import { validateSvg } from "../cards.js";
 
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+let workspace;
+const dir = import.meta.dirname;
+const original = Buffer.from("\uFEFF# Mi perfil 🚀\r\nSin marcadores\r\n");
+const file = (name) => path.join(workspace, name);
+const read = (name) => readFileSync(file(name), "utf8");
 
-const rootDir = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-);
-const repoOwner = process.env.GITHUB_REPOSITORY_OWNER ?? "alvar3zjos3";
-let buildDir;
-
-const runCard = (card, options, output, coreVersion) =>
-  new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [path.join(rootDir, "index.js")], {
-      stdio: "inherit",
-      env: {
-        ...process.env,
-        INPUT_CARD: card,
-        INPUT_OPTIONS: options,
-        INPUT_PATH: output,
-        INPUT_CORE_VERSION: coreVersion,
-      },
-    });
-
-    child.on("error", reject);
-    child.on("exit", (code) => {
-      if (code === 0) {
-        resolve();
-      } else {
-        reject(new Error(`La tarjeta ${card} falló con el código ${code}`));
-      }
-    });
-  });
-
-const assertSvg = async (filePath) => {
-  const data = await readFile(filePath, "utf8");
-  expect(data).toContain("<svg");
-};
-
-beforeAll(async () => {
-  buildDir = await mkdtemp(path.join(os.tmpdir(), "grs-action-"));
+beforeEach(() => {
+  workspace = mkdtempSync(path.join(os.tmpdir(), "card test "));
+  writeFileSync(file("README.md"), original);
+  writeFileSync(file("output"), "");
 });
 
-afterAll(async () => {
-  if (buildDir) {
-    await rm(buildDir, { recursive: true, force: true });
+afterEach(() => {
+  try {
+    expect(readFileSync(file("README.md"))).toEqual(original);
+  } finally {
+    rmSync(workspace, { recursive: true, force: true });
   }
 });
 
-describe.concurrent("generar tarjetas localmente", () => {
-  test("la tarjeta stats generada contiene un svg", async () => {
-    const statsPath = path.join(buildDir, "stats.svg");
-    await runCard("stats", `username=${repoOwner}&show_icons=true`, statsPath);
-    await assertSvg(statsPath);
+function run(inputs = {}, success = true) {
+  const result = spawnSync(
+    process.execPath,
+    ["--import", path.join(dir, "mock-http.js"), path.join(dir, "../index.js")],
+    {
+      cwd: workspace,
+      encoding: "utf8",
+      timeout: 15000,
+      env: {
+        GITHUB_ACTIONS: "true",
+        GITHUB_WORKSPACE: workspace,
+        GITHUB_REPOSITORY_OWNER: "dev",
+        GITHUB_OUTPUT: file("output"),
+        MOCK_LOG: file("requests"),
+        PAT_1: "secret-canary",
+        INPUT_CARD: "stats",
+        ...inputs,
+      },
+    },
+  );
+  expect(result.error).toBeUndefined();
+  expect(result.stdout + result.stderr).not.toContain("secret-canary");
+  expect(result.status, result.stdout + result.stderr).toBe(success ? 0 : 1);
+  if (!success) expect(read("output")).toBe("");
+}
+
+describe("Contrato con el motor y GitHub Actions", () => {
+  test.each(["stats", "pin", "top-langs", "wakatime", "gist"])(
+    "genera %s para todos los temas con una sola consulta",
+    (card) => {
+      run({
+        INPUT_CARD: card,
+        INPUT_ALL_THEMES: "true",
+        INPUT_OPTIONS:
+          card === "pin"
+            ? "repo=dev-readme-stats&show_owner=true"
+            : card === "gist"
+              ? '{"id":"abcd"}'
+              : "username=dev",
+      });
+      expect(read("requests")).toBe("request\n");
+      expect(read("output")).toContain("\nprofile/themes\n");
+      for (const theme of Object.keys(themes)) {
+        validateSvg(read(`profile/themes/${theme}/${card}.svg`));
+      }
+    },
+    30000,
+  );
+
+  test("inserta, conserva y actualiza sin modificar el README ni sus bytes", () => {
+    const svg = "profile/stats.svg";
+    run();
+    expect(read("output")).toContain(`\n${svg}\n`);
+    const first = read(svg);
+    expect(first).toContain("🚀");
+    const inode = statSync(file(svg)).ino;
+    run();
+    expect(read(svg)).toBe(first);
+    expect(statSync(file(svg)).ino).toBe(inode);
+    run({ INPUT_OPTIONS: '{"theme":"radical","custom_title":"A & B"}' });
+    expect(read(svg)).not.toBe(first);
+    expect(read(svg)).toContain("A &#38; B");
+  }, 15000);
+
+  test.each(["invalid", "timeout", "forbidden"])(
+    "preserva el último SVG ante %s",
+    (error) => {
+      writeFileSync(file("ok.svg"), "previous");
+      run({ MOCK_FAILURE: error, INPUT_PATH: "ok.svg" }, false);
+      expect(read("ok.svg")).toBe("previous");
+    },
+  );
+  test.each([
+    { INPUT_PATH: "README.md" },
+    { INPUT_CARD: "constructor" },
+    { INPUT_CORE_VERSION: "latest" },
+    { INPUT_CARD: "pin" },
+    { INPUT_CARD: "gist" },
+    { INPUT_OPTIONS: "username=bad%2Fname" },
+    { INPUT_OPTIONS: "theme=missing" },
+    { INPUT_ALL_THEMES: "true", INPUT_PATH: "ok.svg" },
+  ])("rechaza %o antes de consultar la API", (inputs) => {
+    run(inputs, false);
+    expect(existsSync(file("requests"))).toBe(false);
   });
 
-  test("la tarjeta top-langs generada contiene un svg", async () => {
-    const langsPath = path.join(buildDir, "top-langs.svg");
-    await runCard(
-      "top-langs",
-      `username=${repoOwner}&layout=compact&langs_count=6`,
-      langsPath,
-    );
-    await assertSvg(langsPath);
-  });
-
-  test("la tarjeta pin generada contiene un svg", async () => {
-    const pinPath = path.join(
-      buildDir,
-      "pin-alvar3zjos3-dev-readme-stats-action.svg",
-    );
-    await runCard(
-      "pin",
-      "username=alvar3zjos3&repo=dev-readme-stats-action",
-      pinPath,
-    );
-    await assertSvg(pinPath);
-  });
-
-  test("la tarjeta wakatime generada contiene un svg", async () => {
-    const wakatimePath = path.join(buildDir, "wakatime.svg");
-    await runCard(
-      "wakatime",
-      "username=alvar3zjos3&layout=compact",
-      wakatimePath,
-    );
-    await assertSvg(wakatimePath);
-  });
+  test("rechaza enlaces a archivos, enlaces duros y directorios enlazados", () => {
+    symlinkSync(file("README.md"), file("link.svg"));
+    linkSync(file("README.md"), file("hard.svg"));
+    symlinkSync(workspace, file("linked"));
+    for (const target of ["link.svg", "hard.svg", "linked/next.svg"])
+      run({ INPUT_PATH: target }, false);
+    expect(existsSync(file("next.svg"))).toBe(false);
+  }, 15000);
 });
