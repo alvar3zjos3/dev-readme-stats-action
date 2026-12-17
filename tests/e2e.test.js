@@ -1,6 +1,9 @@
+import { validateSvg } from "dev-readme-stats";
 import { spawnSync } from "node:child_process";
 import {
   mkdtempSync,
+  mkdirSync,
+  readdirSync,
   readFileSync,
   rmSync,
   statSync,
@@ -13,7 +16,6 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { themes } from "dev-readme-stats";
-import { validateSvg } from "../cards.js";
 
 let workspace;
 const dir = import.meta.dirname;
@@ -108,6 +110,11 @@ describe("Contrato con el motor y GitHub Actions", () => {
     },
   );
   test.each([
+    { INPUT_OPTIONS: "show_icons=yes" },
+    { INPUT_OPTIONS: "lenguaje=fr" },
+    { INPUT_OPTIONS: "include_all_commits=true&commits_year=2022" },
+    { INPUT_OPTIONS: "line_height=10px" },
+    { INPUT_OPTIONS: "username=dev&username=other" },
     { INPUT_PATH: "README.md" },
     { INPUT_CARD: "constructor" },
     { INPUT_CORE_VERSION: "latest" },
@@ -121,6 +128,20 @@ describe("Contrato con el motor y GitHub Actions", () => {
     expect(existsSync(file("requests"))).toBe(false);
   });
 
+  test("un enlace en el último tema conserva todo el lote y limpia temporales", () => {
+    const names = Object.keys(themes);
+    const target = (theme) => file(`profile/themes/${theme}/stats.svg`);
+    const first = target(names[0]);
+    const last = target(names.at(-1));
+    for (const dest of [first, last])
+      mkdirSync(path.dirname(dest), { recursive: true });
+    writeFileSync(first, "original");
+    symlinkSync(file("README.md"), last);
+    run({ INPUT_ALL_THEMES: "true" }, false);
+    expect(readFileSync(first, "utf8")).toBe("original");
+    expect(readdirSync(path.dirname(first))).toEqual(["stats.svg"]);
+    expect(existsSync(target(names[1]))).toBe(false);
+  }, 30000);
   test("rechaza enlaces a archivos, enlaces duros y directorios enlazados", () => {
     symlinkSync(file("README.md"), file("link.svg"));
     linkSync(file("README.md"), file("hard.svg"));

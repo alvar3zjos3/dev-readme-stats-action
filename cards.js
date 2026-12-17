@@ -8,12 +8,16 @@ import {
   writeFile,
 } from "node:fs/promises";
 import path from "node:path";
-import { SaxesParser } from "saxes";
+import { validOptions } from "dev-readme-stats";
+
+const listOptions = new Set(["hide", "show", "exclude_repo"]);
 
 export class CardError extends Error {}
 
 export function parseOptions(input) {
   const value = input.trim();
+  if (Buffer.byteLength(value) > 32768)
+    throw new CardError("options supera 32 KiB.");
   const options = Object.create(null);
   let entries;
   if (value.startsWith("{")) {
@@ -23,11 +27,24 @@ export function parseOptions(input) {
       throw new CardError("JSON no válido en options.");
     }
   } else {
+    try {
+      decodeURIComponent(value);
+    } catch {
+      throw new CardError("Codificación URL no válida.");
+    }
     entries = new URLSearchParams(value);
   }
   for (const [key, raw] of entries) {
     if (!/^[a-z][a-z0-9_]*$/i.test(key) || key in Object.prototype) {
       throw new CardError("Clave de opción no válida.");
+    }
+    if (
+      !listOptions.has(key) &&
+      (Array.isArray(raw) || Object.hasOwn(options, key))
+    ) {
+      throw new CardError(
+        "Solo hide, show y exclude_repo admiten listas o valores repetidos.",
+      );
     }
     const items = (Array.isArray(raw) ? raw : [raw]).filter(
       (item) => item != null,
@@ -47,6 +64,8 @@ export function parseOptions(input) {
 }
 
 export function validateQuery(card, query, owner) {
+  if (!validOptions(card, query))
+    throw new CardError("Opciones no válidas para la tarjeta.");
   if (card === "gist") {
     if (!/^[a-f0-9]+$/i.test(query.id || "")) {
       throw new CardError("Se requiere un id hexadecimal de gist.");
@@ -75,90 +94,6 @@ export function validateQuery(card, query, owner) {
   }
 }
 
-const elements = new Set([
-  "svg",
-  "g",
-  "defs",
-  "mask",
-  "linearGradient",
-  "stop",
-  "rect",
-  "path",
-  "circle",
-  "text",
-  "title",
-  "desc",
-  "style",
-  "tspan",
-]);
-const unsafeCss = /@import|url\s*\((?!#[\w-]+\))|expression\s*\(|\\/i;
-
-// El motor web también devuelve tarjetas de error como HTTP 200.
-export function validateSvg(svg, status = 200) {
-  const invalid = new CardError(
-    "SVG no válido o tarjeta de error. Comprueba los datos, los permisos del token y los límites de la API.",
-  );
-  if (
-    status !== 200 ||
-    typeof svg !== "string" ||
-    !svg.trim() ||
-    svg.length > 2_000_000
-  )
-    throw invalid;
-  const parser = new SaxesParser({ xmlns: true });
-  let root = false;
-  let body = false;
-  let style = false;
-  parser.on("doctype", () => {
-    throw invalid;
-  });
-  parser.on("processinginstruction", () => {
-    throw invalid;
-  });
-  parser.on("cdata", () => {
-    throw invalid;
-  });
-  parser.on("opentag", (tag) => {
-    if (
-      (!root && tag.name !== "svg") ||
-      tag.uri !== "http://www.w3.org/2000/svg" ||
-      !elements.has(tag.name)
-    )
-      throw invalid;
-    root = true;
-    for (const { name, value } of Object.values(tag.attributes)) {
-      if (
-        /^(on|href$|xlink:|xml:base$|data-card-error$)/i.test(name) ||
-        (name === "data-testid" && value === "message") ||
-        (["fill", "stroke", "mask", "style"].includes(name) &&
-          unsafeCss.test(value)) ||
-        (/\b(?:NaN|Infinity)\b/.test(value) && name !== "data-testid")
-      )
-        throw invalid;
-      if (
-        tag.name === "g" &&
-        name === "data-testid" &&
-        value === "main-card-body"
-      )
-        body = true;
-    }
-    if (style) throw invalid;
-    style = tag.name === "style";
-  });
-  parser.on("text", (value) => {
-    if (style && unsafeCss.test(value)) throw invalid;
-  });
-  parser.on("closetag", () => {
-    style = false;
-  });
-  try {
-    parser.write(svg).close();
-  } catch {
-    throw invalid;
-  }
-  if (!body) throw invalid;
-}
-
 export function relativeSvg(input) {
   const file = input.replace(/^\.\//, "");
   if (
@@ -173,7 +108,7 @@ export function relativeSvg(input) {
 }
 
 // Rechazar enlaces antes de crear cada directorio, sin seguir rutas externas.
-export async function publishSvg(workspace, file, svg) {
+async function destination(workspace, file, svg) {
   const parts = relativeSvg(file).split("/");
   const basename = parts.pop();
   let dir = workspace;
@@ -200,12 +135,24 @@ export async function publishSvg(workspace, file, svg) {
     )
       return false;
   }
-  const tmp = path.join(dir, `.card-${randomUUID()}.tmp`);
+  return dest;
+}
+
+// Comprueba el lote entero antes de sustituir el primer archivo. Un fallo de
+// escritura en el disco tampoco modifica los originales durante la preparación.
+export async function publishBatch(workspace, files) {
+  const pending = new Map();
   try {
-    await writeFile(tmp, svg, { flag: "wx", mode: 0o644 });
-    await rename(tmp, dest);
+    for (const [file, svg] of files) {
+      const dest = await destination(workspace, file, svg);
+      if (!dest) continue;
+      const tmp = path.join(path.dirname(dest), `.card-${randomUUID()}.tmp`);
+      pending.set(tmp, dest);
+      await writeFile(tmp, svg, { flag: "wx", mode: 0o644 });
+    }
+    for (const [tmp, dest] of pending) await rename(tmp, dest);
+    return pending.size;
   } finally {
-    await rm(tmp, { force: true });
+    for (const tmp of pending.keys()) await rm(tmp, { force: true });
   }
-  return true;
 }

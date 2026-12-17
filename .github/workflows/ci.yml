@@ -3,11 +3,8 @@ name: CI (Integración Continua)
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: ["**"]
   pull_request:
-    branches:
-      - main
 
 concurrency:
   group: "${{ github.workflow }}-${{ github.head_ref || github.run_id }}"
@@ -27,7 +24,7 @@ jobs:
         os:
           - ubuntu-latest
           - ubuntu-24.04-arm
-          - ${{ github.event_name == 'pull_request' && 'macos-26-intel' || 'macos-latest' }}
+          - ${{ github.ref != 'refs/heads/main' && 'macos-26-intel' || 'macos-latest' }}
     runs-on: ${{ matrix.os }}
 
     permissions:
@@ -70,3 +67,36 @@ jobs:
 
       - name: Análisis estático (Lint con knip)
         run: pnpm run lint:knip
+
+      - run: pnpm run typecheck
+      - run: pnpm run check:release
+
+  smoke:
+    name: Comprobar la Action compuesta
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: pin
+        uses: ./
+        with:
+          card: pin
+          options: username=alvar3zjos3&repo=dev-readme-stats
+      - name: Verificar la tarjeta y la ruta devuelta
+        env:
+          OUTPUT_PATH: ${{ steps.pin.outputs.path }}
+        run: |
+          test "$OUTPUT_PATH" = profile/pin.svg
+          grep -q 'data-testid="main-card-body"' "$OUTPUT_PATH"
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test, code-checks, smoke]
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/release-please.yml

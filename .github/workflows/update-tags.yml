@@ -1,53 +1,31 @@
-name: Actualizar etiquetas de versión
-
+name: Verificar etiquetas publicadas
 on:
   schedule:
-    - cron: "0 6 1 * *" # día 1 de cada mes, 06:00 UTC
+    - cron: "31 6 * * 1"
   workflow_dispatch:
-    inputs:
-      tag:
-        description: "Etiqueta a procesar (ej. v1.2.3). Vacío = última versión"
-        required: false
-        type: string
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
-  update-semver:
+  verify:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    timeout-minutes: 5
     steps:
-      - name: Descargar código fuente
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          fetch-tags: true
-
-      - name: Determinar etiqueta
-        id: tag
+          persist-credentials: false
+      - name: Contrastar la última release con sus dos alias
         env:
-          INPUT_TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -n "$INPUT_TAG" ]; then
-            TAG="$INPUT_TAG"
-            case "$TAG" in v*) ;; *) TAG="v$TAG" ;; esac
-          else
-            TAG=$(git tag --list 'v*.*.*' --sort=-v:refname \
-              | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1)
-          fi
-          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "No se encontró ninguna etiqueta vX.Y.Z" >&2
-            exit 1
-          fi
-          if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
-            echo "La etiqueta $TAG no existe en el repositorio" >&2
-            exit 1
-          fi
-          git checkout --detach "refs/tags/$TAG"
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-
-      - name: Actualizar versión semántica
-        uses: haya14busa/action-update-semver@7d2c558640ea49e798d46539536190aff8c18715 # v1.5.1
-        with:
-          tag: ${{ steps.tag.outputs.tag }}
+          TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          sha=$(git rev-parse "refs/tags/$TAG^{commit}")
+          git merge-base --is-ancestor "$sha" origin/main
+          test "v$(git show "$sha:package.json" | jq -r .version)" = "$TAG"
+          test "v$(git show "$sha:.github/.release-please-manifest.json" | jq -r '.["."]')" = "$TAG"
+          for alias in "${TAG%%.*}" "${TAG%.*}"; do
+            test "$(git rev-parse "refs/tags/$alias^{commit}")" = "$sha"
+          done

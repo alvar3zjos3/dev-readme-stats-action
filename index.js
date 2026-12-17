@@ -1,13 +1,20 @@
 import { realpath } from "node:fs/promises";
 import { getInput, info, setFailed, setOutput } from "@actions/core";
-import { api, topLangs, pin, wakatime, gist, themes } from "dev-readme-stats";
+import {
+  api,
+  topLangs,
+  pin,
+  wakatime,
+  gist,
+  themes,
+  validateSvg,
+} from "dev-readme-stats";
 import {
   CardError,
   parseOptions,
-  publishSvg,
+  publishBatch,
   relativeSvg,
   validateQuery,
-  validateSvg,
 } from "./cards.js";
 
 const handlers = { stats: api, "top-langs": topLangs, pin, wakatime, gist };
@@ -63,13 +70,16 @@ async function generate() {
       { query: theme ? { ...query, theme } : query, cardCache },
       res,
     );
-    validateSvg(svg, status);
+    try {
+      validateSvg(svg, status);
+    } catch {
+      throw new CardError(
+        "SVG no válido o tarjeta de error. Revisa los datos, el acceso y la cuota de la API.",
+      );
+    }
     files.set(target, svg);
   }
-  let changed = 0;
-  for (const [target, svg] of files) {
-    if (await publishSvg(workspace, target, svg)) changed++;
-  }
+  const changed = await publishBatch(workspace, files);
   info(`Tarjetas validadas: ${files.size}. Archivos actualizados: ${changed}.`);
   setOutput("path", output);
 }
