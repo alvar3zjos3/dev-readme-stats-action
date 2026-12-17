@@ -22,7 +22,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # macOS ARM64 tiene capacidad limitada. En PRs comprobamos también
+        # ARM64 en Linux y mantenemos macOS ARM64 en main y en pruebas manuales.
+        os:
+          - ubuntu-latest
+          - ubuntu-24.04-arm
+          - ${{ github.event_name == 'pull_request' && 'macos-26-intel' || 'macos-latest' }}
     runs-on: ${{ matrix.os }}
 
     permissions:
