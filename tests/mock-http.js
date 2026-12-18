@@ -63,7 +63,7 @@ axios.defaults.adapter = async (config) => {
           description: null,
           isPrivate: false,
           primaryLanguage: null,
-          stargazers: empty,
+          stargazerCount: 0,
           forkCount: 0,
         },
       };

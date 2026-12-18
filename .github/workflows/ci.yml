@@ -72,7 +72,11 @@ jobs:
       - run: pnpm run check:release
 
   smoke:
-    name: Comprobar la Action compuesta
+    name: Comprobar la Action compuesta (${{ matrix.card }})
+    strategy:
+      fail-fast: false
+      matrix:
+        card: [pin, stats, top-langs]
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
@@ -81,45 +85,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Comprobar la disponibilidad de los campos de GitHub
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          node --input-type=module <<'JS'
-          const response=await fetch("https://api.github.com/graphql",{
-            method: "POST",
-            headers:{authorization:"bearer "+process.env.GH_TOKEN,"Content-Type":"application/json"},
-            body: JSON.stringify({query:`query {
-              repository(owner:"alvar3zjos3",name:"dev-readme-stats-action"){
-                name nameWithOwner isPrivate isArchived isTemplate
-                stargazers { totalCount }
-                description primaryLanguage { color id name } forkCount
-              }
-              user(login:"alvar3zjos3"){
-                repositories(first:1,ownerAffiliations:OWNER,isFork:false){
-                  nodes { languages(first:1){ edges{size node{name color}} } }
-                }
-                contributionsCollection {totalCommitContributions}
-              }
-            }`})
-          });
-          const payload=await response.json();
-          console.log("HTTP", response.status, "repositorio público",payload.data?.repository?.isPrivate===false);
-          for(const error of payload.errors??[]){
-            const fields=error.path?.filter((key)=>typeof key==="string" && /^[a-zA-Z]+$/.test(key))??[];
-            console.log("Campo sin acceso",fields.join("."));
-          }
-          JS
-      - id: pin
+      - id: cards
         uses: ./
         with:
-          card: pin
-          options: username=alvar3zjos3&repo=dev-readme-stats-action
+          card: ${{ matrix.card }}
+          options: ${{ matrix.card == 'pin' && 'username=alvar3zjos3&repo=dev-readme-stats-action' || 'username=alvar3zjos3' }}
       - name: Verificar la tarjeta y la ruta devuelta
         env:
-          OUTPUT_PATH: ${{ steps.pin.outputs.path }}
+          OUTPUT_PATH: ${{ steps.cards.outputs.path }}
+          CARD: ${{ matrix.card }}
         run: |
-          test "$OUTPUT_PATH" = profile/pin.svg
+          test "$OUTPUT_PATH" = "profile/$CARD.svg"
           grep -q 'data-testid="main-card-body"' "$OUTPUT_PATH"
 
   release:
