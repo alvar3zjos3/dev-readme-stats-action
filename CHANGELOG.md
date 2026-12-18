@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.1](https://github.com/alvar3zjos3/dev-readme-stats-action/compare/v0.5.0...v0.5.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* recuperar la presentación de la Action y comprobar los ejemplos del README ([f5a743e](https://github.com/alvar3zjos3/dev-readme-stats-action/commit/f5a743e2960efcb2b26b0ed4064df2a1f8d8f574))
+* restore the Action showcase and verify its examples with accessible cards ([9d8e8ce](https://github.com/alvar3zjos3/dev-readme-stats-action/commit/9d8e8ce973a33f63023613ef8a208de9bc9c1c26))
+* use the same column layout for implicit and explicit Spanish ([f9de6ae](https://github.com/alvar3zjos3/dev-readme-stats-action/commit/f9de6ae09ae6d7a450fff90a4f016748aeffa280))
+
 ## [0.5.0](https://github.com/alvar3zjos3/dev-readme-stats-action/compare/v0.4.0...v0.5.0) (2026-12-18)
 
 
