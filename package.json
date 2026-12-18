@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@actions/core": "^3.0.1",
-    "dev-readme-stats": "https://codeload.github.com/alvar3zjos3/dev-readme-stats/tar.gz/157b61082d613e430e3031579a9c9b5dd6d1faa7"
+    "dev-readme-stats": "https://codeload.github.com/alvar3zjos3/dev-readme-stats/tar.gz/112e08f4980115262e992e1f89da440d6ab99524"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
