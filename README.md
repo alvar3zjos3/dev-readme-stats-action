@@ -44,7 +44,7 @@ jobs:
         uses: alvar3zjos3/dev-readme-stats-action@be39f4e610aeb47c5bc831a851532c56f06f20d1
         with:
           card: stats
-          options: theme=tokyonight&locale=es
+          options: theme=tokyonight
           path: profile/stats.svg
       - name: Guardar el SVG
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -77,6 +77,10 @@ Cambia `card` y `options` en el primer paso. Si cambias de tarjeta, elige otro `
 | 📝 Gist público | `gist` | `id=372cef55fd897b31909fdeb3a7262758&theme=synthwave` |
 
 Si omites `username`, se utiliza el propietario del repositorio. Para WakaTime indica tu usuario del servicio si es diferente. Los gists se identifican con el ID hexadecimal.
+
+### Cambiar de idioma
+
+El español es el idioma predeterminado. Puedes omitir `locale` o indicar `locale=es` explícitamente. Para mostrar la tarjeta en inglés, usa `options: theme=tokyonight&locale=en`. Consulta los [idiomas disponibles](https://github.com/alvar3zjos3/dev-readme-stats#idiomas-disponibles).
 
 ## Temas disponibles
 
