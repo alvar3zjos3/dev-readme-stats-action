@@ -46,6 +46,7 @@ axios.defaults.adapter = async (config) => {
       data = {
         viewer: {
           gist: {
+            isPublic: true,
             files: [{ name: "ejemplo.js", size: 5, language: { name: "JS" } }],
             owner: { login: "dev" },
             description: null,
@@ -62,7 +63,7 @@ axios.defaults.adapter = async (config) => {
           description: null,
           isPrivate: false,
           primaryLanguage: null,
-          stargazers: empty,
+          stargazerCount: 0,
           forkCount: 0,
         },
       };

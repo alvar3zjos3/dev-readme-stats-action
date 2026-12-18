@@ -6,7 +6,7 @@ inputs:
     description: "Tipo de tarjeta (stats, top-langs, pin, wakatime o gist)."
     required: true
   options:
-    description: "Opciones como query string u objeto JSON."
+    description: "Opciones del tipo de tarjeta como query string u objeto JSON de hasta 32 KiB."
     required: false
     default: ""
   path:

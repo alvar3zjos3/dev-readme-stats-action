@@ -1,14 +1,13 @@
 name: Release Please
 
 on:
-  push:
-    branches:
-      - main
+  workflow_call:
 
 permissions: {}
 
 jobs:
   release-please:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: write
       pull-requests: write
@@ -38,6 +37,14 @@ jobs:
           ref: ${{ needs.release-please.outputs.tag_name }}
           fetch-depth: 0
 
+      - name: Comprobar que la etiqueta apunta al commit que pasó CI
+        env:
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "v$(node -p 'require("./package.json").version')" = "$TAG"
+          test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$GITHUB_SHA"
       - name: Actualizar versión semántica
         uses: haya14busa/action-update-semver@7d2c558640ea49e798d46539536190aff8c18715 # v1.5.1
         with:

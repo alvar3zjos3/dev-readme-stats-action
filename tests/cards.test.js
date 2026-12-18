@@ -1,10 +1,6 @@
+import { validateSvg } from "dev-readme-stats";
 import { expect, test } from "vitest";
-import {
-  parseOptions,
-  relativeSvg,
-  validateSvg,
-  validateQuery,
-} from "../cards.js";
+import { parseOptions, relativeSvg, validateQuery } from "../cards.js";
 
 test("normaliza CSV, valores repetidos, emoji, nulos, booleanos y ceros", () => {
   expect(parseOptions("?hide=one&hide=two&custom_title=A%26B+🚀")).toEqual({
@@ -20,11 +16,15 @@ test("normaliza CSV, valores repetidos, emoji, nulos, booleanos y ceros", () => 
 test.each([
   "{",
   "[1]",
+  "username=dev&username=other",
+  "hide=%ZZ",
+  "custom_title=" + "x".repeat(32768),
+  '{"username":["dev"]}',
   "__proto__=x",
   "toString=x",
   '{"constructor":1}',
   '{"a":{"b":1}}',
-])("opciones inválidas %s", (text) => {
+])("opciones inválidas %#", (text) => {
   expect(() => parseOptions(text)).toThrow();
 });
 test("no acepta un usuario ausente", () =>
