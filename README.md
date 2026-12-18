@@ -53,7 +53,7 @@ Esta revisión rechaza opciones desconocidas, booleanos distintos de `true` o `f
 
 Empieza con el token del trabajo de lectura. Algunas consultas GraphQL de contribuciones o gists pueden requerir una identidad de usuario. Si GitHub deniega la consulta, configura `STATS_TOKEN` en los secretos del consumidor con lectura limitada a los datos que quieras hacer públicos. Evita permisos de escritura y el acceso a repositorios privados innecesarios. No uses secretos en `options`.
 
-La Action rechaza errores de la API aunque lleguen como SVG con HTTP 200. Valida el XML y el cuerpo de todas las tarjetas antes de escribir. Cada archivo cambiado se publica mediante un temporal y un cambio de nombre en el mismo directorio. Un fallo de disco durante un lote puede dejar algunos SVG actualizados. Publica el artefacto únicamente si todos los pasos han terminado correctamente. No se buscan marcadores ni se modifica Markdown.
+La Action pide `stargazerCount` en lugar de la lista de usuarios que dieron una estrella. La Action rechaza errores de la API aunque lleguen como SVG con HTTP 200. Valida el XML y el cuerpo de todas las tarjetas antes de escribir. Cada archivo cambiado se publica mediante un temporal y un cambio de nombre en el mismo directorio. Un fallo de disco durante un lote puede dejar algunos SVG actualizados. Publica el artefacto únicamente si todos los pasos han terminado correctamente. No se buscan marcadores ni se modifica Markdown.
 
 ## Desarrollo y versiones
 
@@ -76,6 +76,6 @@ Release Please mantiene el changelog y las etiquetas `vX.Y.Z`. Antes de 1.0, se�
 
 ## Qué comprueba CI
 
-Cada push de rama y cada PR ejecutan Vitest, Knip, TypeScript sin emitir código, formato, auditoría y verificación del manifiesto, el ejemplo de este documento y la integridad del motor. En Ubuntu se prueba también la Action compuesta contra un repositorio público con el permiso `contents: read`. El resto de pruebas no necesita acceso a las API externas.
+Cada push de rama y cada PR ejecutan Vitest, Knip, TypeScript sin emitir código, formato, auditoría y verificación del manifiesto, el ejemplo de este documento y la integridad del motor. En Ubuntu se ejecuta también la Action compuesta para `pin`, `stats` y `top-langs` contra GitHub con el permiso `contents: read`. El resto de pruebas no necesita acceso a las API externas.
 
 Solo un push válido en `main` que supere los trabajos de CI inicia Release Please. Al integrar el PR de versión se crea la release con sus notas y se actualizan los alias. Por ejemplo, `@v0` y `@v0.4` pueden moverse. `@v0.4.0` identifica una release concreta. Un control semanal de solo lectura compara los alias con la última release estable. Si falla, revisa qué commit y qué etiqueta publicó Release Please antes de corregirlos.
