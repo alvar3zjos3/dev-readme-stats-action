@@ -1,36 +1,116 @@
-# Dev Readme Stats Action
+<div align="center">
+  <br />
+  <a href="https://github.com/alvar3zjos3/dev-readme-stats"><img src="https://raw.githubusercontent.com/alvar3zjos3/dev-readme-stats/master/icono%20dev%20readme%20stats.svg" width="130" alt="Logotipo de Dev Readme Stats" /></a>
+  <h1>Dev Readme Stats Action</h1>
+  <p>Genera tarjetas SVG de GitHub y WakaTime para tu perfil con GitHub Actions.</p>
+  <p>
+    <a href="https://github.com/alvar3zjos3/dev-readme-stats-action/actions/workflows/ci.yml"><img alt="Pruebas" src="https://github.com/alvar3zjos3/dev-readme-stats-action/actions/workflows/ci.yml/badge.svg" /></a>
+    <a href="https://github.com/alvar3zjos3/dev-readme-stats-action/releases/latest"><img alt="Última versión publicada" src="https://img.shields.io/github/v/release/alvar3zjos3/dev-readme-stats-action" /></a>
+    <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/github/license/alvar3zjos3/dev-readme-stats-action" /></a>
+  </p>
+  <p>
+    <a href="#inicio-rápido">Inicio rápido</a> ·
+    <a href="#tarjetas-disponibles">Tarjetas</a> ·
+    <a href="#temas-disponibles">Temas</a> ·
+    <a href="#entradas-inputs">Entradas</a> ·
+    <a href="#salidas-outputs">Salidas</a> ·
+    <a href="CHANGELOG.md">Novedades</a>
+  </p>
+  <p>
+    <a href="https://github.com/alvar3zjos3/dev-readme-stats"><img width="414" alt="Estadísticas de GitHub con el tema tokyonight" src="https://raw.githubusercontent.com/alvar3zjos3/dev-readme-stats/master/profile/themes/tokyonight/stats.svg" /></a>
+    <a href="https://github.com/alvar3zjos3/dev-readme-stats"><img width="314" alt="Lenguajes principales con el tema tokyonight" src="https://raw.githubusercontent.com/alvar3zjos3/dev-readme-stats/master/profile/themes/tokyonight/top-langs.svg" /></a>
+  </p>
+</div>
 
-Genera tarjetas SVG de GitHub y WakaTime. La Action deja los archivos en el espacio de trabajo. El flujo que la invoca decide si publica un artefacto o abre un PR. El README del perfil se mantiene a mano.
+Elige una tarjeta, dale el estilo de tu perfil y guarda el resultado en Git. La Action usa el motor de [Dev Readme Stats](https://github.com/alvar3zjos3/dev-readme-stats), con etiquetas en español por defecto. Puedes generar un SVG o recorrer los **276 temas** sin mantener una lista de nombres en tu workflow.
 
-## Ejemplo mínimo
+## Inicio rápido
 
-El ejemplo usa el commit de [v0.4.0](https://github.com/alvar3zjos3/dev-readme-stats-action/releases/tag/v0.4.0), la primera versión con generación por lotes. Al actualizar, revisa el cambio de SHA y el [historial](CHANGELOG.md).
+Crea `.github/workflows/tarjeta.yml` en tu repositorio de perfil. El siguiente ejemplo genera tus estadísticas con el tema `tokyonight` y las guarda como artefacto descargable.
 
 ```yaml
-name: Generar tarjeta
+name: Generar mi tarjeta
 on: workflow_dispatch
+
 permissions:
   contents: read
+
 jobs:
   tarjeta:
     runs-on: ubuntu-latest
     steps:
-      - id: tarjeta
-        uses: alvar3zjos3/dev-readme-stats-action@b9a65c8a7ca9ccc20749b98c41139e07e474cab3
+      - name: Generar estadísticas
+        id: tarjeta
+        uses: alvar3zjos3/dev-readme-stats-action@be39f4e610aeb47c5bc831a851532c56f06f20d1
         with:
           card: stats
-          options: username=${{ github.repository_owner }}&theme=default
-          token: ${{ secrets.STATS_TOKEN || github.token }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+          options: theme=tokyonight
+          path: profile/stats.svg
+      - name: Guardar el SVG
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: estadisticas
           path: ${{ steps.tarjeta.outputs.path }}
-          if-no-files-found: error
 ```
 
-Una vez que hayas guardado ese archivo en el repositorio, añade `![Estadísticas](./profile/stats.svg)`. El [consumidor](https://github.com/alvar3zjos3/dev-readme-stats/blob/master/.github/workflows/update-stats.yml) separa generación y publicación. Solo el trabajo que crea el PR necesita `contents: write` y `pull-requests: write`.
+1. Guarda el flujo en la rama predeterminada. Abre **Actions → Generar mi tarjeta → Run workflow**.
+2. En la ejecución, descarga `estadisticas`. Descomprime el artefacto y guarda `stats.svg` en la carpeta `profile/` de tu repositorio.
+3. Añade esta línea al README del perfil y guarda ambos archivos en la misma rama.
 
-## Contrato
+```md
+![Mis estadísticas de GitHub](./profile/stats.svg)
+```
+
+> [!TIP]
+> ¿Quieres actualizar las tarjetas automáticamente? El [workflow del proyecto](https://github.com/alvar3zjos3/dev-readme-stats/blob/master/.github/workflows/update-stats.yml) genera las imágenes cada semana, valida el catálogo y abre un PR limitado a los SVG. Solo el trabajo que crea ese PR necesita `contents: write` y `pull-requests: write`.
+
+## Tarjetas disponibles
+
+Cambia `card` y `options` en el primer paso. Si cambias de tarjeta, elige otro `path` u omítelo para utilizar el nombre predeterminado.
+
+| Tarjeta | `card` | Ejemplo de `options` |
+| --- | --- | --- |
+| 📊 Estadísticas de GitHub | `stats` | `theme=radical&show=reviews,prs_merged` |
+| 🗣 Lenguajes principales | `top-langs` | `theme=tokyonight&layout=donut` |
+| ⏱ Actividad de WakaTime | `wakatime` | `username=alvar3zjos3&layout=compact&display_format=percent` |
+| 📌 Repositorio público | `pin` | `username=alvar3zjos3&repo=dev-readme-stats&show_owner=true` |
+| 📝 Gist público | `gist` | `id=372cef55fd897b31909fdeb3a7262758&theme=synthwave` |
+
+Si omites `username`, se utiliza el propietario del repositorio. Para WakaTime indica tu usuario del servicio si es diferente. Los gists se identifican con el ID hexadecimal.
+
+### Cambiar de idioma
+
+El español es el idioma predeterminado. Puedes omitir `locale` o indicar `locale=es` explícitamente. Para mostrar la tarjeta en inglés, usa `options: theme=tokyonight&locale=en`. Consulta los [idiomas disponibles](https://github.com/alvar3zjos3/dev-readme-stats#idiomas-disponibles).
+
+## Temas disponibles
+
+Prueba `theme=white` para un fondo claro, `theme=default` para uno oscuro o `theme=transparent` para dejar ver el fondo de tu perfil.
+
+| `radical` | `dracula` | `gruvbox` |
+| :---: | :---: | :---: |
+| ![Pin en radical](https://raw.githubusercontent.com/alvar3zjos3/dev-readme-stats/master/profile/themes/radical/pin.svg) | ![Pin en dracula](https://raw.githubusercontent.com/alvar3zjos3/dev-readme-stats/master/profile/themes/dracula/pin.svg) | ![Pin en gruvbox](https://raw.githubusercontent.com/alvar3zjos3/dev-readme-stats/master/profile/themes/gruvbox/pin.svg) |
+
+[🎨 Ver la galería completa](https://github.com/alvar3zjos3/dev-readme-stats/blob/master/themes/README.md) · [Personalizar colores, idioma y diseño](https://github.com/alvar3zjos3/dev-readme-stats#opciones)
+
+### Generar todos los temas de una tarjeta
+
+Sustituye el primer paso del ejemplo por este bloque. Conserva el paso que guarda el artefacto. El mismo `id` permite que el segundo paso encuentre el directorio resultante.
+
+```yaml
+- name: Generar todos los temas de lenguajes
+  id: tarjeta
+  uses: alvar3zjos3/dev-readme-stats-action@be39f4e610aeb47c5bc831a851532c56f06f20d1
+  with:
+    card: top-langs
+    options: '{"layout":"compact","hide":["html","css"]}'
+    all_themes: "true"
+```
+
+El resultado incluye rutas como `profile/themes/radical/top-langs.svg`. El motor reutiliza los datos durante la ejecución. Para generar otro tipo de tarjeta añade otra invocación con un `id` diferente.
+
+---
+
+## Entradas (Inputs)
 
 | Entrada | Uso |
 | --- | --- |
@@ -41,9 +121,11 @@ Una vez que hayas guardado ese archivo en el repositorio, añade `![Estadística
 | `all_themes` | Por defecto `"false"`. Con `"true"` omite `path` y `theme`. Reutiliza en memoria los datos de una tarjeta y genera `profile/themes/<tema>/<card>.svg` por cada tema del motor fijado. |
 | `core_version` | Retirada. Cualquier valor no vacío detiene la ejecución. Para cambiar el motor, revisa y actualiza la Action por SHA. |
 
+## Salidas (Outputs)
+
 La única salida, `path`, es la ruta relativa del archivo generado o conservado. En modo por lotes es el directorio `profile/themes`. Solo se publica al finalizar correctamente.
 
-`username` toma por defecto el propietario del repositorio. Usa `repo` además del usuario para `pin`, por ejemplo `{"username":"alvar3zjos3","repo":"dev-readme-stats","show_owner":true}`. Para `gist` se requiere un gist público con `id` hexadecimal. Consulta [opciones y temas](https://github.com/alvar3zjos3/dev-readme-stats#readme). Codifica los valores de la query string o pasa un objeto JSON, sin insertar texto externo en una orden de shell.
+El paso de generación se limita al espacio de trabajo. El flujo que lo invoca decide si conservar el artefacto o crear un PR. El texto y las secciones de tu README se mantienen a mano.
 
 ### Migración desde v0.4.0
 
@@ -55,7 +137,12 @@ Empieza con el token del trabajo de lectura. Algunas consultas GraphQL de contri
 
 La Action pide `stargazerCount` en lugar de la lista de usuarios que dieron una estrella. La Action rechaza errores de la API aunque lleguen como SVG con HTTP 200. Valida el XML y el cuerpo de todas las tarjetas antes de escribir. Cada archivo cambiado se publica mediante un temporal y un cambio de nombre en el mismo directorio. Un fallo de disco durante un lote puede dejar algunos SVG actualizados. Publica el artefacto únicamente si todos los pasos han terminado correctamente. No se buscan marcadores ni se modifica Markdown.
 
-## Desarrollo y versiones
+## Versiones y compatibilidad
+
+Los ejemplos usan el [commit del cambio de versión a 0.5.0](https://github.com/alvar3zjos3/dev-readme-stats-action/commit/be39f4e610aeb47c5bc831a851532c56f06f20d1). Consulta la [última release publicada](https://github.com/alvar3zjos3/dev-readme-stats-action/releases/latest) antes de actualizar la referencia. Las vistas previas proceden del catálogo guardado en el repositorio del motor.
+
+<details>
+<summary>🛠 Desarrollo, pruebas y publicación</summary>
 
 Action compuesta para Bash, Node.js 26 LTS y pnpm 12.29.0. Se ejecuta `index.js` directamente. La instalación de producción usa `--prod --frozen-lockfile --ignore-scripts` en el directorio de la Action. No hay un `dist/` que reconstruir.
 
@@ -69,13 +156,16 @@ pnpm run lint:knip
 pnpm audit
 ```
 
-Las pruebas usan el motor real y un transporte local sin secretos. El motor se fija por commit de [dev-readme-stats](https://github.com/alvar3zjos3/dev-readme-stats/commit/136f1aff6fce061cd85709dff24a781fc69cad58) e integridad en `pnpm-lock.yaml`. Para actualizarlo cambia la URL en `package.json`, regenera el lockfile, revisa el SHA y ejecuta ambas suites. pnpm espera siete días para paquetes nuevos. Las excepciones de desarrollo enumeran versiones exactas en `pnpm-workspace.yaml`. No amplíes esas excepciones automáticamente.
+Las pruebas locales usan el motor real y un transporte simulado sin secretos. El motor se fija por commit de [dev-readme-stats](https://github.com/alvar3zjos3/dev-readme-stats/commit/157b61082d613e430e3031579a9c9b5dd6d1faa7) e integridad en `pnpm-lock.yaml`. Para actualizarlo cambia la URL en `package.json`, regenera el lockfile, revisa el SHA y ejecuta ambas suites. pnpm espera siete días para paquetes nuevos. Las excepciones de desarrollo enumeran versiones exactas en `pnpm-workspace.yaml`. No amplíes esas excepciones automáticamente.
 
 Release Please mantiene el changelog y las etiquetas `vX.Y.Z`. Antes de 1.0, señala incompatibilidades con `!` o `BREAKING CHANGE` y aumenta la versión menor. A partir de 1.0 aumenta la mayor. Trata las etiquetas completas como inmutables. Los alias de versión pueden moverse. En consumidores fija el SHA revisado y verifica las actualizaciones de Dependabot con pruebas de contrato.
 
-
-## Qué comprueba CI
+### Qué comprueba CI
 
 Cada push de rama y cada PR ejecutan Vitest, Knip, TypeScript sin emitir código, formato, auditoría y verificación del manifiesto, el ejemplo de este documento y la integridad del motor. En Ubuntu se ejecuta también la Action compuesta para `pin`, `stats` y `top-langs` contra GitHub con el permiso `contents: read`. El resto de pruebas no necesita acceso a las API externas.
 
 Solo un push válido en `main` que supere los trabajos de CI inicia Release Please. Al integrar el PR de versión se crea la release con sus notas y se actualizan los alias. Por ejemplo, `@v0` y `@v0.4` pueden moverse. `@v0.4.0` identifica una release concreta. Un control semanal de solo lectura compara los alias con la última release estable. Si falla, revisa qué commit y qué etiqueta publicó Release Please antes de corregirlos.
+
+</details>
+
+[Licencia MIT](LICENSE) · [Historial de cambios](CHANGELOG.md) · [Volver al inicio rápido](#inicio-rápido)

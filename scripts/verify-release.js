@@ -64,18 +64,34 @@ for (const key of [
 ]) {
   assert(docs.includes("`" + key + "`"), `Falta documentar ${key}`);
 }
+const yamlExamples = [...docs.matchAll(/^```yaml\n([\s\S]*?)^```$/gm)].map(
+  ([, block]) => load(block),
+);
+assert.equal(yamlExamples.length, 2);
 const example =
   /** @type {{jobs:{tarjeta:{steps:Step[]}},permissions:{contents:string}}} */ (
-    load(docs.split("```yaml\n")[1].split("```")[0])
+    yamlExamples[0]
   );
-const invocation = example.jobs.tarjeta.steps[0];
+const [invocation, upload] = example.jobs.tarjeta.steps;
+const [batch] = /** @type {Step[]} */ (yamlExamples[1]);
+assert.deepEqual(example.permissions, { contents: "read" });
 assert.match(
   invocation.uses,
   /^alvar3zjos3\/dev-readme-stats-action@[a-f0-9]{40}$/,
 );
-for (const key of Object.keys(invocation.with))
-  assert(Object.hasOwn(action.inputs, key));
-assert.equal(example.permissions.contents, "read");
+assert.equal(batch.uses, invocation.uses);
+assert.match(upload.uses, /^actions\/upload-artifact@[a-f0-9]{40}$/);
+assert.equal(upload.with.path, "${{ steps.tarjeta.outputs.path }}");
+for (const step of [invocation, batch]) {
+  assert.equal(step.id, "tarjeta");
+  for (const key of Object.keys(step.with)) {
+    assert(Object.hasOwn(action.inputs, key), `Entrada desconocida: ${key}`);
+  }
+}
+assert.equal(invocation.with.path, "profile/stats.svg");
+assert(docs.includes(`](./${invocation.with.path})`));
+assert.equal(batch.with.all_themes, "true");
+assert(!Object.hasOwn(batch.with, "path"));
 for (const file of [
   "action.yml",
   ".github/actions/install-dependencies/action.yml",

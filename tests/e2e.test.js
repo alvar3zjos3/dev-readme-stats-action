@@ -1,4 +1,6 @@
 import { validateSvg } from "dev-readme-stats";
+import { load } from "js-yaml";
+import { parseOptions, validateQuery } from "../cards.js";
 import { spawnSync } from "node:child_process";
 import {
   mkdtempSync,
@@ -64,6 +66,48 @@ function run(inputs = {}, success = true) {
 }
 
 describe("Contrato con el motor y GitHub Actions", () => {
+  test("los ejemplos YAML y las cinco opciones del README funcionan con el motor instalado", () => {
+    const docs = readFileSync(path.join(dir, "../README.md"), "utf8");
+    const [workflow, batch] = [
+      ...docs.matchAll(/^```yaml\n([\s\S]*?)^```$/gm),
+    ].map(([, block]) => load(block));
+    const { with: single } = workflow.jobs.tarjeta.steps[0];
+    run({
+      INPUT_CARD: single.card,
+      INPUT_OPTIONS: single.options,
+      INPUT_PATH: single.path,
+    });
+    validateSvg(read(single.path));
+    const { with: all } = batch[0];
+    run({
+      INPUT_CARD: all.card,
+      INPUT_OPTIONS: all.options,
+      INPUT_ALL_THEMES: all.all_themes,
+    });
+    expect(readdirSync(file("profile/themes")).sort()).toEqual(
+      Object.keys(themes).sort(),
+    );
+    validateSvg(read(`profile/themes/radical/${all.card}.svg`));
+    const cardsTable = docs
+      .split("## Tarjetas disponibles")[1]
+      .split("## Temas disponibles")[0];
+    const examples = [
+      ...cardsTable.matchAll(/^\| [^|]+ \| `([a-z-]+)` \| `([^`]+)` \|$/gm),
+    ];
+    expect(examples.map(([, card]) => card).sort()).toEqual([
+      "gist",
+      "pin",
+      "stats",
+      "top-langs",
+      "wakatime",
+    ]);
+    for (const [, card, options] of examples) {
+      const query = parseOptions(options);
+      validateQuery(card, query, "dev");
+      if (query.theme) expect(Object.hasOwn(themes, query.theme)).toBe(true);
+    }
+  }, 30000);
+
   test.each(["stats", "pin", "top-langs", "wakatime", "gist"])(
     "genera %s para todos los temas con una sola consulta",
     (card) => {
@@ -80,7 +124,10 @@ describe("Contrato con el motor y GitHub Actions", () => {
       expect(read("requests")).toBe("request\n");
       expect(read("output")).toContain("\nprofile/themes\n");
       for (const theme of Object.keys(themes)) {
-        validateSvg(read(`profile/themes/${theme}/${card}.svg`));
+        const svg = read(`profile/themes/${theme}/${card}.svg`);
+        validateSvg(svg);
+        expect(svg).toContain('aria-labelledby="titleId"');
+        expect(svg).toMatch(/<title id="titleId">[^<]+<\/title>/);
       }
     },
     30000,
