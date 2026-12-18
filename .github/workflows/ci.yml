@@ -81,6 +81,35 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Comprobar la disponibilidad de los campos de GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'JS'
+          const response=await fetch("https://api.github.com/graphql",{
+            method: "POST",
+            headers:{authorization:"bearer "+process.env.GH_TOKEN,"Content-Type":"application/json"},
+            body: JSON.stringify({query:`query {
+              repository(owner:"alvar3zjos3",name:"dev-readme-stats-action"){
+                name nameWithOwner isPrivate isArchived isTemplate
+                stargazers { totalCount }
+                description primaryLanguage { color id name } forkCount
+              }
+              user(login:"alvar3zjos3"){
+                repositories(first:1,ownerAffiliations:OWNER,isFork:false){
+                  nodes { languages(first:1){ edges{size node{name color}} } }
+                }
+                contributionsCollection {totalCommitContributions}
+              }
+            }`})
+          });
+          const payload=await response.json();
+          console.log("HTTP", response.status, "repositorio público",payload.data?.repository?.isPrivate===false);
+          for(const error of payload.errors??[]){
+            const fields=error.path?.filter((key)=>typeof key==="string" && /^[a-zA-Z]+$/.test(key))??[];
+            console.log("Campo sin acceso",fields.join("."));
+          }
+          JS
       - id: pin
         uses: ./
         with:
