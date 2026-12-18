@@ -73,9 +73,26 @@ async function generate() {
     try {
       validateSvg(svg, status);
     } catch {
-      throw new CardError(
-        "SVG no válido o tarjeta de error. Revisa los datos, el acceso y la cuota de la API.",
-      );
+      // Los mensajes de la API pueden incluir datos privados. Solo informar
+      // de categorías conocidas, nunca del cuerpo recibido.
+      if (typeof svg === "string" && svg.includes('data-card-error="true"')) {
+        if (svg.includes("Repositorio no encontrado"))
+          throw new CardError(
+            "GitHub no devolvió un repositorio público accesible.",
+          );
+        if (svg.includes("No se pudo consultar GitHub"))
+          throw new CardError(
+            "No se pudo consultar GitHub. Verifica la conexión y los permisos de lectura.",
+          );
+        if (svg.includes("Error HTTP de GitHub"))
+          throw new CardError("GitHub rechazó la consulta HTTP.");
+        if (svg.includes("No se encontraron tokens"))
+          throw new CardError("La consulta requiere un token de lectura.");
+        throw new CardError(
+          "El motor devolvió una tarjeta de error. Revisa la cuota, las opciones y los permisos.",
+        );
+      }
+      throw new CardError("El SVG no supera la validación del documento.");
     }
     files.set(target, svg);
   }

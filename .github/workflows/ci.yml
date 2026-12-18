@@ -85,7 +85,7 @@ jobs:
         uses: ./
         with:
           card: pin
-          options: username=alvar3zjos3&repo=dev-readme-stats
+          options: username=alvar3zjos3&repo=dev-readme-stats-action
       - name: Verificar la tarjeta y la ruta devuelta
         env:
           OUTPUT_PATH: ${{ steps.pin.outputs.path }}
