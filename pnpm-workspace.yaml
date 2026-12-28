@@ -2,9 +2,7 @@ minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - "dev-readme-stats"
   # Solo estas versiones de herramientas de desarrollo. El resto mantiene siete días.
-  - "knip@6.56.2"
   - "prettier@3.10.3"
-  - "vite@8.4.4"
   - "typescript@7.1.2"
   - "postcss@8.5.35"
   - "@oxc-project/types@0.163.0"
