@@ -54,6 +54,11 @@ const locked = dependencies.packages[`dev-readme-stats@${url}`].resolution;
 assert.equal(locked.tarball, url);
 assert.match(locked.integrity, /^sha512-[\w+/]{86}==$/);
 const docs = read("README.md");
+assert.doesNotMatch(
+  docs,
+  /dev-readme-stats\/(?:blob\/|raw\/)?master\/profile\/themes\//,
+  "Las vistas previas deben enlazar a la API, no a SVG retirados.",
+);
 assert(
   docs.includes(url.split("/").at(-1)),
   "El enlace al motor está desactualizado.",
