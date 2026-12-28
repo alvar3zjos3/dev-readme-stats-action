@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.2](https://github.com/alvar3zjos3/dev-readme-stats-action/compare/v0.5.1...v0.5.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* sincronizar los colores de Gist y WakaTime con Linguist 9.8.0 ([315b7e4](https://github.com/alvar3zjos3/dev-readme-stats-action/commit/315b7e4cd54a864423ec2eb8103ab00fdfcfcca4))
+* synchronize language colors with GitHub Linguist 9.8.0 ([c0c7e31](https://github.com/alvar3zjos3/dev-readme-stats-action/commit/c0c7e316e7aa23716f9de1cbecc02bbf7233fce6))
+
 ## [0.5.1](https://github.com/alvar3zjos3/dev-readme-stats-action/compare/v0.5.0...v0.5.1) (2026-12-18)
 
 
