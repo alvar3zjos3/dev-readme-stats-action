@@ -156,7 +156,7 @@ pnpm run lint:knip
 pnpm audit
 ```
 
-Las pruebas locales usan el motor real y un transporte simulado sin secretos. El motor se fija por commit de [dev-readme-stats](https://github.com/alvar3zjos3/dev-readme-stats/commit/5d4441e3d4c86464111134c22d3e18de954498b6) e integridad en `pnpm-lock.yaml`. Para actualizarlo cambia la URL en `package.json`, regenera el lockfile, revisa el SHA y ejecuta ambas suites. pnpm espera siete días para paquetes nuevos. Las excepciones de desarrollo enumeran versiones exactas en `pnpm-workspace.yaml`. No amplíes esas excepciones automáticamente.
+Las pruebas locales usan el motor real y un transporte simulado sin secretos. El motor se fija por commit de [dev-readme-stats](https://github.com/alvar3zjos3/dev-readme-stats/commit/de2e9390bc4f52100b29f0b691f85f0e353b5cc3) e integridad en `pnpm-lock.yaml`. Para actualizarlo cambia la URL en `package.json`, regenera el lockfile, revisa el SHA y ejecuta ambas suites. pnpm espera siete días para paquetes nuevos. Las excepciones de desarrollo enumeran versiones exactas en `pnpm-workspace.yaml`. No amplíes esas excepciones automáticamente.
 
 Release Please mantiene el changelog y las etiquetas `vX.Y.Z`. Antes de 1.0, señala incompatibilidades con `!` o `BREAKING CHANGE` y aumenta la versión menor. A partir de 1.0 aumenta la mayor. Trata las etiquetas completas como inmutables. Los alias de versión pueden moverse. En consumidores fija el SHA revisado y verifica las actualizaciones de Dependabot con pruebas de contrato.
 
