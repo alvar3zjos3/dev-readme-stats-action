@@ -61,3 +61,14 @@ test.each([
 });
 test("respeta el código HTTP", () =>
   expect(() => validateSvg(svg("ok"), 503)).toThrow());
+
+test("admite listas de proyectos en ambas tarjetas de estadísticas", () => {
+  for (const card of ["stats", "top-langs"]) {
+    const query = parseOptions(
+      '{"include_repo":["uno","dos"],"min_stars":1,"exclude_archived":true}',
+    );
+    expect(query.include_repo).toBe("uno,dos");
+    validateQuery(card, query, "dev");
+    expect(() => validateQuery(card, { min_stars: "-1" }, "dev")).toThrow();
+  }
+});

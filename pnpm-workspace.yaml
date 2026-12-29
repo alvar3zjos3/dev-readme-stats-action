@@ -1,7 +1,7 @@
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - "dev-readme-stats"
-  # Misma versión e integridad SHA-512 que el motor de Stats v1.3.0.
+  # Misma versión e integridad SHA-512 que el motor de Stats v1.4.0.
   - "axios@1.23.0"
   # Solo estas versiones de herramientas de desarrollo. El resto mantiene siete días.
   - "prettier@3.10.3"

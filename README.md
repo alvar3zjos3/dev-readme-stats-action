@@ -115,7 +115,7 @@ El resultado incluye rutas como `profile/themes/radical/top-langs.svg`. El motor
 | Entrada | Uso |
 | --- | --- |
 | `card` | Obligatoria. `stats`, `top-langs`, `pin`, `wakatime` o `gist`. |
-| `options` | Opcional. Query string o un objeto JSON. Solo `hide`, `show` y `exclude_repo` admiten listas JSON o claves repetidas en la URL. Se unen con comas. Se omiten valores nulos. |
+| `options` | Opcional. Query string o un objeto JSON. Solo `hide`, `show`, `include_repo` y `exclude_repo` admiten listas JSON o claves repetidas en la URL. Se unen con comas. Se omiten valores nulos. |
 | `path` | Opcional. Por defecto `profile/<card>.svg`. Ruta relativa con barras `/`. Cada segmento empieza por letra ASCII, dígito, `_` o `-`. Admite también puntos y espacios interiores. Se rechazan enlaces, rutas absolutas y segmentos ocultos. |
 | `token` | Opcional. Por defecto `github.token`. Solo para lecturas de GitHub. WakaTime consulta el perfil público sin esta credencial. |
 | `all_themes` | Por defecto `"false"`. Con `"true"` omite `path` y `theme`. Reutiliza en memoria los datos de una tarjeta y genera `profile/themes/<tema>/<card>.svg` por cada tema del motor fijado. |
@@ -156,7 +156,7 @@ pnpm run lint:knip
 pnpm audit
 ```
 
-Las pruebas locales usan el motor real y un transporte simulado sin secretos. El motor se fija por commit de [dev-readme-stats](https://github.com/alvar3zjos3/dev-readme-stats/commit/de2e9390bc4f52100b29f0b691f85f0e353b5cc3) e integridad en `pnpm-lock.yaml`. Para actualizarlo cambia la URL en `package.json`, regenera el lockfile, revisa el SHA y ejecuta ambas suites. pnpm espera siete días para paquetes nuevos. Las excepciones de desarrollo enumeran versiones exactas en `pnpm-workspace.yaml`. No amplíes esas excepciones automáticamente.
+Las pruebas locales usan el motor real y un transporte simulado sin secretos. El motor se fija por commit de [dev-readme-stats](https://github.com/alvar3zjos3/dev-readme-stats/commit/65bbacf8e3eacd7959dfddf9c8a6c157f46532c8) e integridad en `pnpm-lock.yaml`. Para actualizarlo cambia la URL en `package.json`, regenera el lockfile, revisa el SHA y ejecuta ambas suites. pnpm espera siete días para paquetes nuevos. Las excepciones de desarrollo enumeran versiones exactas en `pnpm-workspace.yaml`. No amplíes esas excepciones automáticamente.
 
 Release Please mantiene el changelog y las etiquetas `vX.Y.Z`. Antes de 1.0, señala incompatibilidades con `!` o `BREAKING CHANGE` y aumenta la versión menor. A partir de 1.0 aumenta la mayor. Trata las etiquetas completas como inmutables. Los alias de versión pueden moverse. En consumidores fija el SHA revisado y verifica las actualizaciones de Dependabot con pruebas de contrato.
 

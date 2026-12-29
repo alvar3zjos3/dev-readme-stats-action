@@ -80,7 +80,7 @@ axios.defaults.adapter = async (config) => {
           followers: empty,
           repositories: {
             ...empty,
-            nodes: [],
+            items: [],
             pageInfo: { hasNextPage: false, endCursor: null },
           },
         },
@@ -89,11 +89,18 @@ axios.defaults.adapter = async (config) => {
       data = {
         user: {
           repositories: {
-            nodes: [
+            pageInfo: { hasNextPage: false, endCursor: null },
+            totalCount: 1,
+            items: [
               {
                 name: "test",
+                isArchived: false,
+                isFork: false,
+                stargazerCount: 1,
                 languages: {
-                  edges: [{ size: 20, node: { name: "A & B", color: "#123" } }],
+                  pageInfo: { hasNextPage: false, endCursor: null },
+                  totalCount: 1,
+                  items: [{ size: 20, node: { name: "A & B", color: "#123" } }],
                 },
               },
             ],
