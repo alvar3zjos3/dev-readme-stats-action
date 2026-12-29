@@ -10,7 +10,7 @@ import {
 import path from "node:path";
 import { validOptions } from "dev-readme-stats";
 
-const listOptions = new Set(["hide", "show", "exclude_repo"]);
+const listOptions = new Set(["hide", "show", "include_repo", "exclude_repo"]);
 
 export class CardError extends Error {}
 
@@ -43,7 +43,7 @@ export function parseOptions(input) {
       (Array.isArray(raw) || Object.hasOwn(options, key))
     ) {
       throw new CardError(
-        "Solo hide, show y exclude_repo admiten listas o valores repetidos.",
+        "Solo hide, show, include_repo y exclude_repo admiten listas o valores repetidos.",
       );
     }
     const items = (Array.isArray(raw) ? raw : [raw]).filter(
