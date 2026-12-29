@@ -189,8 +189,8 @@ importers:
         specifier: ^3.0.1
         version: 3.0.1
       dev-readme-stats:
-        specifier: https://codeload.github.com/alvar3zjos3/dev-readme-stats/tar.gz/496f6b5e0dd48cdef0d80392ff7026cf1c07b470
-        version: https://codeload.github.com/alvar3zjos3/dev-readme-stats/tar.gz/496f6b5e0dd48cdef0d80392ff7026cf1c07b470(debug@4.4.3)
+        specifier: https://codeload.github.com/alvar3zjos3/dev-readme-stats/tar.gz/5d4441e3d4c86464111134c22d3e18de954498b6
+        version: https://codeload.github.com/alvar3zjos3/dev-readme-stats/tar.gz/5d4441e3d4c86464111134c22d3e18de954498b6(debug@4.4.3)
     devDependencies:
       '@types/node':
         specifier: 26.6.12
@@ -835,9 +835,9 @@ packages:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
 
-  dev-readme-stats@https://codeload.github.com/alvar3zjos3/dev-readme-stats/tar.gz/496f6b5e0dd48cdef0d80392ff7026cf1c07b470:
-    resolution: {gitHosted: true, integrity: sha512-gkjaszS/2WG2lEIXkOlEBqTz7wkgtrft/ku189g0Aif4h1NsNg6uqaL/blSXZp8/PvRxQqExYfovUUyW+E4Nbw==, tarball: https://codeload.github.com/alvar3zjos3/dev-readme-stats/tar.gz/496f6b5e0dd48cdef0d80392ff7026cf1c07b470}
-    version: 1.1.0
+  dev-readme-stats@https://codeload.github.com/alvar3zjos3/dev-readme-stats/tar.gz/5d4441e3d4c86464111134c22d3e18de954498b6:
+    resolution: {gitHosted: true, integrity: sha512-r/Rv8g/3BISVb54dYKifLspunXuRMJmRxIJK6bdQV1HyR+Reg5eHHK4Xn3muh1Jjqp9dA+awQ0aieVmKIk4KMA==, tarball: https://codeload.github.com/alvar3zjos3/dev-readme-stats/tar.gz/5d4441e3d4c86464111134c22d3e18de954498b6}
+    version: 1.2.0
     engines: {node: ^22.22.2 || ^24.15.0 || ^26.0.0}
 
   dotenv@18.0.10:
@@ -1850,7 +1850,7 @@ snapshots:
 
   detect-libc@2.1.2: {}
 
-  dev-readme-stats@https://codeload.github.com/alvar3zjos3/dev-readme-stats/tar.gz/496f6b5e0dd48cdef0d80392ff7026cf1c07b470(debug@4.4.3):
+  dev-readme-stats@https://codeload.github.com/alvar3zjos3/dev-readme-stats/tar.gz/5d4441e3d4c86464111134c22d3e18de954498b6(debug@4.4.3):
     dependencies:
       axios: 1.23.0(debug@4.4.3)
       dotenv: 18.0.10
