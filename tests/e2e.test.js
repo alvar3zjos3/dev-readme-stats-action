@@ -108,6 +108,24 @@ describe("Contrato con el motor y GitHub Actions", () => {
     }
   }, 30000);
 
+  test.each([
+    ["stats", "panel", "username=dev"],
+    ["stats", "portada", "username=dev"],
+    ["pin", "ficha", "repo=dev-readme-stats"],
+    ["gist", "editor", "id=abcd"],
+    ["top-langs", "atlas", "username=dev"],
+    ["wakatime", "ciclos", "username=dev"],
+  ])("genera %s con el diseño %s y sin movimiento", (card, layout, options) => {
+    run({
+      INPUT_CARD: card,
+      INPUT_OPTIONS: options + "&layout=" + layout + "&disable_animations=true",
+    });
+    const svg = read(`profile/${card}.svg`);
+    validateSvg(svg);
+    expect(svg).toContain(`data-layout="${layout}"`);
+    expect(svg).not.toContain("@keyframes");
+    expect(read("requests")).toBe("request\n");
+  });
   test.each(["stats", "pin", "top-langs", "wakatime", "gist"])(
     "genera %s para todos los temas con una sola consulta",
     (card) => {
