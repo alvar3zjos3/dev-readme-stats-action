@@ -26,7 +26,7 @@ Elige una tarjeta, dale el estilo de tu perfil y guarda el resultado en Git. La 
 
 ## Inicio rápido
 
-Crea `.github/workflows/tarjeta.yml` en tu repositorio de perfil. El siguiente ejemplo genera tus estadísticas con el tema `tokyonight` y las guarda como artefacto descargable.
+Crea `.github/workflows/tarjeta.yml` en tu repositorio de perfil. El siguiente ejemplo genera tus estadísticas con `layout=panel` y el tema `tokyonight` y las guarda como artefacto descargable.
 
 ```yaml
 name: Generar mi tarjeta
@@ -41,10 +41,10 @@ jobs:
     steps:
       - name: Generar estadísticas
         id: tarjeta
-        uses: alvar3zjos3/dev-readme-stats-action@0d6d751998e9e7c35c6b2553bdb196e51d520842
+        uses: alvar3zjos3/dev-readme-stats-action@22b1c3d2c023b79fd61f25c0a3d3d61ffcec4e17
         with:
           card: stats
-          options: theme=tokyonight
+          options: theme=tokyonight&layout=panel
           path: profile/stats.svg
       - name: Guardar el SVG
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -61,8 +61,7 @@ jobs:
 ![Mis estadísticas de GitHub](./profile/stats.svg)
 ```
 
-> [!TIP]
-> ¿Quieres actualizar las tarjetas automáticamente? El [workflow del proyecto](https://github.com/alvar3zjos3/dev-readme-stats/blob/master/.github/workflows/update-stats.yml) genera las imágenes cada semana, valida el catálogo y abre un PR limitado a los SVG. Solo el trabajo que crea ese PR necesita `contents: write` y `pull-requests: write`.
+Para actualizar la tarjeta automáticamente, programa el flujo con `schedule`. Este ejemplo sube un artefacto y no escribe en el repositorio. También puedes usar la [URL dinámica de Stats](https://github.com/alvar3zjos3/dev-readme-stats#-inicio-rápido) en el README.
 
 ## Tarjetas disponibles
 
@@ -70,13 +69,15 @@ Cambia `card` y `options` en el primer paso. Si cambias de tarjeta, elige otro `
 
 | Tarjeta | `card` | Ejemplo de `options` |
 | --- | --- | --- |
-| 📊 Estadísticas de GitHub | `stats` | `theme=radical&show=reviews,prs_merged` |
-| 🗣 Lenguajes principales | `top-langs` | `theme=tokyonight&layout=donut` |
-| ⏱ Actividad de WakaTime | `wakatime` | `username=alvar3zjos3&layout=compact&display_format=percent` |
-| 📌 Repositorio público | `pin` | `username=alvar3zjos3&repo=dev-readme-stats&show_owner=true` |
-| 📝 Gist público | `gist` | `id=372cef55fd897b31909fdeb3a7262758&theme=synthwave` |
+| 📊 Estadísticas de GitHub | `stats` | `theme=radical&layout=portada&show=reviews,prs_merged` |
+| 🗣 Lenguajes principales | `top-langs` | `theme=tokyonight&layout=atlas` |
+| ⏱ Actividad de WakaTime | `wakatime` | `username=alvar3zjos3&layout=ciclos&display_format=percent` |
+| 📌 Repositorio público | `pin` | `username=alvar3zjos3&repo=dev-readme-stats&show_owner=true&layout=ficha` |
+| 📝 Gist público | `gist` | `id=372cef55fd897b31909fdeb3a7262758&theme=synthwave&layout=editor` |
 
 Si omites `username`, se utiliza el propietario del repositorio. Para WakaTime indica tu usuario del servicio si es diferente. Los gists se identifican con el ID hexadecimal.
+
+El commit fijado en los ejemplos incorpora el motor de Stats v1.5.0. En `stats` puedes elegir `panel` o `portada`. Las demás tarjetas tienen un diseño nuevo por ruta, tal como se muestra en la tabla. Omite `layout` para mantener el aspecto anterior o añade `disable_animations=true` para generar un SVG estático. Estos diseños requieren el commit indicado y no están en la etiqueta v0.5.2.
 
 ### Cambiar de idioma
 
@@ -99,7 +100,7 @@ Sustituye el primer paso del ejemplo por este bloque. Conserva el paso que guard
 ```yaml
 - name: Generar todos los temas de lenguajes
   id: tarjeta
-  uses: alvar3zjos3/dev-readme-stats-action@0d6d751998e9e7c35c6b2553bdb196e51d520842
+  uses: alvar3zjos3/dev-readme-stats-action@22b1c3d2c023b79fd61f25c0a3d3d61ffcec4e17
   with:
     card: top-langs
     options: '{"layout":"compact","hide":["html","css"]}'
@@ -139,7 +140,7 @@ La Action pide `stargazerCount` en lugar de la lista de usuarios que dieron una 
 
 ## Versiones y compatibilidad
 
-Los ejemplos usan el [commit de la versión 0.5.2](https://github.com/alvar3zjos3/dev-readme-stats-action/commit/0d6d751998e9e7c35c6b2553bdb196e51d520842). Consulta la [última release publicada](https://github.com/alvar3zjos3/dev-readme-stats-action/releases/latest) antes de actualizar la referencia. Las vistas previas del README se cargan desde la API pública. La Action genera tus archivos directamente con el motor instalado, sin depender de Vercel.
+Los ejemplos usan el [commit de la versión 0.5.2](https://github.com/alvar3zjos3/dev-readme-stats-action/commit/22b1c3d2c023b79fd61f25c0a3d3d61ffcec4e17). Consulta la [última release publicada](https://github.com/alvar3zjos3/dev-readme-stats-action/releases/latest) antes de actualizar la referencia. Las vistas previas del README se cargan desde la API pública. La Action genera tus archivos directamente con el motor instalado, sin depender de Vercel.
 
 <details>
 <summary>🛠 Desarrollo, pruebas y publicación</summary>
@@ -156,7 +157,7 @@ pnpm run lint:knip
 pnpm audit
 ```
 
-Las pruebas locales usan el motor real y un transporte simulado sin secretos. El motor se fija por commit de [dev-readme-stats](https://github.com/alvar3zjos3/dev-readme-stats/commit/65bbacf8e3eacd7959dfddf9c8a6c157f46532c8) e integridad en `pnpm-lock.yaml`. Para actualizarlo cambia la URL en `package.json`, regenera el lockfile, revisa el SHA y ejecuta ambas suites. pnpm espera siete días para paquetes nuevos. Las excepciones de desarrollo enumeran versiones exactas en `pnpm-workspace.yaml`. No amplíes esas excepciones automáticamente.
+Las pruebas locales usan el motor real y un transporte simulado sin secretos. El motor se fija por commit de [dev-readme-stats](https://github.com/alvar3zjos3/dev-readme-stats/commit/92848aaeb3381ec373521070b174765572f8e0d6) e integridad en `pnpm-lock.yaml`. Para actualizarlo cambia la URL en `package.json`, regenera el lockfile, revisa el SHA y ejecuta ambas suites. pnpm espera siete días para paquetes nuevos. Las excepciones de desarrollo enumeran versiones exactas en `pnpm-workspace.yaml`. No amplíes esas excepciones automáticamente.
 
 Release Please mantiene el changelog y las etiquetas `vX.Y.Z`. Antes de 1.0, señala incompatibilidades con `!` o `BREAKING CHANGE` y aumenta la versión menor. A partir de 1.0 aumenta la mayor. Trata las etiquetas completas como inmutables. Los alias de versión pueden moverse. En consumidores fija el SHA revisado y verifica las actualizaciones de Dependabot con pruebas de contrato.
 
