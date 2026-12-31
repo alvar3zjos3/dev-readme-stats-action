@@ -6,6 +6,7 @@ import {
   pin,
   wakatime,
   gist,
+  history,
   themes,
   validateSvg,
 } from "dev-readme-stats";
@@ -17,7 +18,14 @@ import {
   validateQuery,
 } from "./cards.js";
 
-const handlers = { stats: api, "top-langs": topLangs, pin, wakatime, gist };
+const handlers = {
+  stats: api,
+  "top-langs": topLangs,
+  pin,
+  wakatime,
+  gist,
+  history,
+};
 
 async function generate() {
   const card = getInput("card").toLowerCase();
