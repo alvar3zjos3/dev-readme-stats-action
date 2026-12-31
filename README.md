@@ -70,6 +70,7 @@ Cambia `card` y `options` en el primer paso. Si cambias de tarjeta, elige otro `
 | Tarjeta | `card` | Ejemplo de `options` |
 | --- | --- | --- |
 | 📊 Estadísticas de GitHub | `stats` | `theme=radical&layout=portada&show=reviews,prs_merged` |
+| Historial de contribuciones | `history` | `username=alvar3zjos3&days=30&layout=tendencia&theme=github_dark` |
 | 🗣 Lenguajes principales | `top-langs` | `theme=tokyonight&layout=atlas` |
 | ⏱ Actividad de WakaTime | `wakatime` | `username=alvar3zjos3&layout=ciclos&display_format=percent` |
 | 📌 Repositorio público | `pin` | `username=alvar3zjos3&repo=dev-readme-stats&show_owner=true&layout=ficha` |
@@ -77,7 +78,9 @@ Cambia `card` y `options` en el primer paso. Si cambias de tarjeta, elige otro `
 
 Si omites `username`, se utiliza el propietario del repositorio. Para WakaTime indica tu usuario del servicio si es diferente. Los gists se identifican con el ID hexadecimal.
 
-El commit fijado en los ejemplos incorpora el motor de Stats v1.5.0. En `stats` puedes elegir `panel` o `portada`. Las demás tarjetas tienen un diseño nuevo por ruta, tal como se muestra en la tabla. Omite `layout` para mantener el aspecto anterior o añade `disable_animations=true` para generar un SVG estático. Estos diseños requieren el commit indicado y no están en la etiqueta v0.5.2.
+El commit fijado en los ejemplos incorpora el motor de Stats v1.7.0. Para el historial, elige `layout=tendencia` o `layout=barras`. Usa `days` de 1 a 365 y una fecha final opcional `end_date=AAAA-MM-DD`. Por defecto se comparan los últimos 30 días completos en UTC con los 30 anteriores. Añade `compare_user` para comparar dos cuentas en las mismas fechas. Solo se consultan recuentos diarios. La visibilidad depende de los permisos de la credencial.
+
+Para estadísticas puedes elegir `panel` o `portada`. Añade `disable_animations=true` para generar un SVG estático. Estos diseños requieren el commit indicado y no están en la etiqueta v0.5.2.
 
 ### Cambiar de idioma
 
@@ -115,7 +118,7 @@ El resultado incluye rutas como `profile/themes/radical/top-langs.svg`. El motor
 
 | Entrada | Uso |
 | --- | --- |
-| `card` | Obligatoria. `stats`, `top-langs`, `pin`, `wakatime` o `gist`. |
+| `card` | Obligatoria. `stats`, `history`, `top-langs`, `pin`, `wakatime` o `gist`. |
 | `options` | Opcional. Query string o un objeto JSON. Solo `hide`, `show`, `include_repo` y `exclude_repo` admiten listas JSON o claves repetidas en la URL. Se unen con comas. Se omiten valores nulos. |
 | `path` | Opcional. Por defecto `profile/<card>.svg`. Ruta relativa con barras `/`. Cada segmento empieza por letra ASCII, dígito, `_` o `-`. Admite también puntos y espacios interiores. Se rechazan enlaces, rutas absolutas y segmentos ocultos. |
 | `token` | Opcional. Por defecto `github.token`. Solo para lecturas de GitHub. WakaTime consulta el perfil público sin esta credencial. |
@@ -157,7 +160,7 @@ pnpm run lint:knip
 pnpm audit
 ```
 
-Las pruebas locales usan el motor real y un transporte simulado sin secretos. El motor se fija por commit de [dev-readme-stats](https://github.com/alvar3zjos3/dev-readme-stats/commit/92848aaeb3381ec373521070b174765572f8e0d6) e integridad en `pnpm-lock.yaml`. Para actualizarlo cambia la URL en `package.json`, regenera el lockfile, revisa el SHA y ejecuta ambas suites. pnpm espera siete días para paquetes nuevos. Las excepciones de desarrollo enumeran versiones exactas en `pnpm-workspace.yaml`. No amplíes esas excepciones automáticamente.
+Las pruebas locales usan el motor real y un transporte simulado sin secretos. El motor se fija por commit de [dev-readme-stats](https://github.com/alvar3zjos3/dev-readme-stats/commit/ee6a46b072b37005e86f30eba08c3016f4ff7565) e integridad en `pnpm-lock.yaml`. Para actualizarlo cambia la URL en `package.json`, regenera el lockfile, revisa el SHA y ejecuta ambas suites. pnpm espera siete días para paquetes nuevos. Las excepciones de desarrollo enumeran versiones exactas en `pnpm-workspace.yaml`. No amplíes esas excepciones automáticamente.
 
 Release Please mantiene el changelog y las etiquetas `vX.Y.Z`. Antes de 1.0, señala incompatibilidades con `!` o `BREAKING CHANGE` y aumenta la versión menor. A partir de 1.0 aumenta la mayor. Trata las etiquetas completas como inmutables. Los alias de versión pueden moverse. En consumidores fija el SHA revisado y verifica las actualizaciones de Dependabot con pruebas de contrato.
 

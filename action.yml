@@ -3,7 +3,7 @@ description: Genera tarjetas SVG de GitHub y WakaTime en el espacio de trabajo.
 author: alvar3zjos3
 inputs:
   card:
-    description: "Tipo de tarjeta (stats, top-langs, pin, wakatime o gist)."
+    description: "Tipo de tarjeta (stats, history, top-langs, pin, wakatime o gist)."
     required: true
   options:
     description: "Opciones del tipo de tarjeta como query string u objeto JSON de hasta 32 KiB."

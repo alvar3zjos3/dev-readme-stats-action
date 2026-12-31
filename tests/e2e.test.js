@@ -96,6 +96,7 @@ describe("Contrato con el motor y GitHub Actions", () => {
     ];
     expect(examples.map(([, card]) => card).sort()).toEqual([
       "gist",
+      "history",
       "pin",
       "stats",
       "top-langs",
@@ -109,6 +110,8 @@ describe("Contrato con el motor y GitHub Actions", () => {
   }, 30000);
 
   test.each([
+    ["history", "tendencia", "username=dev&days=30"],
+    ["history", "barras", "username=dev&compare_user=octocat&days=7"],
     ["stats", "panel", "username=dev"],
     ["stats", "portada", "username=dev"],
     ["pin", "ficha", "repo=dev-readme-stats"],
@@ -126,7 +129,7 @@ describe("Contrato con el motor y GitHub Actions", () => {
     expect(svg).not.toContain("@keyframes");
     expect(read("requests")).toBe("request\n");
   });
-  test.each(["stats", "pin", "top-langs", "wakatime", "gist"])(
+  test.each(["stats", "pin", "top-langs", "wakatime", "gist", "history"])(
     "genera %s para todos los temas con una sola consulta",
     (card) => {
       run({

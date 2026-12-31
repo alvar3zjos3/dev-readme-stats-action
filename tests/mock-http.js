@@ -42,7 +42,29 @@ axios.defaults.adapter = async (config) => {
     const { query, variables } = JSON.parse(config.data);
     if (variables.login && variables.login !== "dev")
       throw new Error("Usuario inesperado");
-    if (query.includes("query gistInfo")) {
+    if (query.includes("query History(")) {
+      const range = (from, to) => {
+        const contributionDays = [];
+        for (let t = Date.parse(from); t <= Date.parse(to); t += 86400000) {
+          contributionDays.push({
+            date: new Date(t).toISOString().slice(0, 10),
+            contributionCount: 1,
+          });
+        }
+        return {
+          contributionsCollection: {
+            contributionCalendar: {
+              totalContributions: contributionDays.length,
+              weeks: [{ contributionDays }],
+            },
+          },
+        };
+      };
+      data = {
+        current: range(variables.from, variables.to),
+        reference: range(variables.baseFrom, variables.baseTo),
+      };
+    } else if (query.includes("query gistInfo")) {
       data = {
         viewer: {
           gist: {
