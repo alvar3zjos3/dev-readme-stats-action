@@ -126,6 +126,8 @@ describe("Contrato con el motor y GitHub Actions", () => {
     const svg = read(`profile/${card}.svg`);
     validateSvg(svg);
     expect(svg).toContain(`data-layout="${layout}"`);
+    if (card === "history")
+      expect(svg).toContain('data-testid="current-reviews"');
     expect(svg).not.toContain("@keyframes");
     expect(read("requests")).toBe("request\n");
   });
