@@ -41,7 +41,7 @@ jobs:
     steps:
       - name: Generar estadísticas
         id: tarjeta
-        uses: alvar3zjos3/dev-readme-stats-action@a4f4bb0be224176d76d2298290b3a978010a9f81
+        uses: alvar3zjos3/dev-readme-stats-action@7127faa079cd6f59d2f6a0aabdc3aa22d782d236
         with:
           card: stats
           options: theme=tokyonight&layout=panel
@@ -103,7 +103,7 @@ Sustituye el primer paso del ejemplo por este bloque. Conserva el paso que guard
 ```yaml
 - name: Generar todos los temas de lenguajes
   id: tarjeta
-  uses: alvar3zjos3/dev-readme-stats-action@a4f4bb0be224176d76d2298290b3a978010a9f81
+  uses: alvar3zjos3/dev-readme-stats-action@7127faa079cd6f59d2f6a0aabdc3aa22d782d236
   with:
     card: top-langs
     options: '{"layout":"compact","hide":["html","css"]}'
@@ -143,7 +143,7 @@ La Action pide `stargazerCount` en lugar de la lista de usuarios que dieron una 
 
 ## Versiones y compatibilidad
 
-Los ejemplos usan el [commit compatible con Stats v1.7.0](https://github.com/alvar3zjos3/dev-readme-stats-action/commit/a4f4bb0be224176d76d2298290b3a978010a9f81). Consulta la [última release publicada](https://github.com/alvar3zjos3/dev-readme-stats-action/releases/latest) antes de actualizar la referencia. Las vistas previas del README se cargan desde la API pública. La Action genera tus archivos directamente con el motor instalado, sin depender de Vercel.
+Los ejemplos usan el [commit compatible con Stats v1.7.0](https://github.com/alvar3zjos3/dev-readme-stats-action/commit/7127faa079cd6f59d2f6a0aabdc3aa22d782d236). Consulta la [última release publicada](https://github.com/alvar3zjos3/dev-readme-stats-action/releases/latest) antes de actualizar la referencia. Las vistas previas del README se cargan desde la API pública. La Action genera tus archivos directamente con el motor instalado, sin depender de Vercel.
 
 <details>
 <summary>🛠 Desarrollo, pruebas y publicación</summary>
